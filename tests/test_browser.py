@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from mokr import connect
 from mokr.cdp.browser.browser import CdpBrowser
 from mokr.cdp.browser.target import CdpTarget
 from mokr.constants import (
@@ -11,6 +12,7 @@ from mokr.constants import (
     TARGET_CREATED,
     TARGET_DESTROYED,
     TARGET_DISPOSE_BROWSER_CONTEXT,
+    TARGET_GET_CONTEXTS,
     TARGET_SET_DISCOVER_TARGETS,
 )
 from mokr.exceptions import BrowserError
@@ -45,6 +47,28 @@ async def test_ready_loads_browser_metadata_and_enables_target_discovery() -> (
         (BROWSER_GET_VERSION, None),
         (TARGET_SET_DISCOVER_TARGETS, {"discover": True}),
     ]
+
+
+async def test_connect_initializes_an_existing_chrome(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    connection = FakeConnection(
+        {BROWSER_GET_VERSION: {"product": "Chrome/123", "userAgent": "UA"}}
+    )
+    monkeypatch.setattr("mokr.CdpConnection", lambda *_: connection)
+
+    browser = await connect(
+        "chrome", browser_ws_endpoint="ws://browser.test/devtools"
+    )
+    try:
+        assert browser.version == "Chrome/123"
+        assert connection.calls == [
+            (TARGET_GET_CONTEXTS, None),
+            (BROWSER_GET_VERSION, None),
+            (TARGET_SET_DISCOVER_TARGETS, {"discover": True}),
+        ]
+    finally:
+        await browser.disconnect()
 
 
 async def test_incognito_context_lifecycle_and_default_context_protection() -> (
