@@ -17,10 +17,10 @@ asyncio.run(main())
 
 ## Connect to an existing Chrome
 
-If your host provides a complete browser-level WebSocket URL, pass it as
-`browser_ws_endpoint`. Keep the entire address in an environment variable
-because the path or query can contain credentials. For one hosted example,
-see the [Cloudbrowser CDP connection guide](https://cloudbrowser.tv/docs/connections).
+Set `CDP_WS_URL` to the complete browser-level WebSocket URL, beginning
+with `ws://` or `wss://`. Pass it as `browser_ws_endpoint` without changing
+the path or query string. The URL can contain credentials, so keep it out
+of logs and source control.
 
 When Mokr initializes a tab, it applies the configured viewport to that
 connection. This includes existing Chrome tabs returned by `first_page()`.
