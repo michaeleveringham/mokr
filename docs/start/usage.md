@@ -15,6 +15,44 @@ async def main():
 asyncio.run(main())
 ```
 
+## Connect to an existing Chrome
+
+Set `CDP_WS_URL` to the complete browser-level WebSocket URL, beginning
+with `ws://` or `wss://`. Pass it as `browser_ws_endpoint` without changing
+the path or query string. The URL can contain credentials, so keep it out
+of logs and source control.
+
+When Mokr initializes a tab, it applies the configured viewport to that
+connection. This includes existing Chrome tabs returned by `first_page()`.
+Set `default_viewport` when the script needs specific dimensions. Use
+`disconnect()` to leave the host in control of the remote Chrome lifecycle.
+
+```python
+import asyncio
+import os
+
+from mokr import connect
+
+
+async def main():
+    browser = await connect(
+        "chrome",
+        browser_ws_endpoint=os.environ["CDP_WS_URL"],
+        default_viewport={"width": 1024, "height": 680},
+    )
+    try:
+        page = await browser.first_page()
+        if page is not None:
+            print(await page.evaluate("() => [innerWidth, innerHeight]"))
+    finally:
+        await browser.disconnect()
+
+
+asyncio.run(main())
+```
+
+## Intercept requests
+
 Now a more complex usage demonstrating request interception and fulfillment.
 
 Here we'll launch the browser, and then hook some handlers to intercept requests and responses.

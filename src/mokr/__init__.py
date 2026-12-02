@@ -182,10 +182,10 @@ async def connect(
             discover the browser WebSocket.
         ignore_https_errors (bool, optional): Ignore site security errors.
             Defaults to False.
-        default_viewport (dict[str, int], optional): Set the default viewport
-            for new pages. Accepts a dictionary keyed with viewport options.
-            Not all viewport options are considered, only: "isMobile", "width",
-            "height", "deviceScaleFactor", "isLandscape", and "hasTouch".
+        default_viewport (dict[str, int], optional): Viewport options applied
+            when Mokr initializes a page, including existing tabs in Chrome.
+            Supported keys are "isMobile", "width", "height",
+            "deviceScaleFactor", "isLandscape", and "hasTouch".
             Defaults to None (800x600 viewport).
         slow_mo (int, optional): Slow execution of remote calls by the given
             time in milliseconds. Defaults to 0.
@@ -258,5 +258,5 @@ async def connect(
         None,
         lambda: connection.send(BROWSER_CLOSE),
     )
-    await browser.start()
+    await browser.ready()
     return browser
